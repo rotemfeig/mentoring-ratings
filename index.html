@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תוכנית המנטורינג</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging, simple — a feedback wall after a program
+   IDEA: a night sky of thoughts; every rating is a bubble drifting by
+   PICTURE: the bubble field itself, filling the screen
+   COLOUR/TYPE: deep plum field, soft glass bubbles, gold stars, coral button; Rubik + Assistant
+   LAYOUT: form panel at the start edge, bubbles everywhere else; stacked on phones */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f2eafb,#1f1030);
+  --bg2:light-dark(#e6d9f7,#2b1744);
+  --ink:light-dark(#2a1340,#f6eefe);
+  --mute:light-dark(#6c5884,#bda9d6);
+  --panel:light-dark(#ffffffee,#2a1742ee);
+  --line:light-dark(#d9c8ee,#45305f);
+  --bub:light-dark(#ffffff,#ffffff14);
+  --bubline:light-dark(#e2d3f3,#ffffff2a);
+  --gold:#ffbf2e;--off:light-dark(#dccdee,#ffffff30);
+  --coral:#ff6f59;--coral2:#e8553f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 800px at 20% 110%,var(--bg2),transparent 70%),var(--bg);color:var(--ink);font:17px/1.5 Assistant,system-ui,sans-serif;overflow:hidden}
+.app{display:grid;grid-template-columns:360px minmax(0,1fr);height:100dvh}
+.panel{grid-column:1;grid-row:1;z-index:2;padding:28px 26px;display:flex;flex-direction:column;gap:18px;background:var(--panel);border-inline-end:1px solid var(--line);overflow:auto;backdrop-filter:blur(10px)}
+h1{font:800 clamp(30px,3.4vw,40px)/1.05 Rubik,sans-serif;margin:0;text-wrap:balance}
+.sub{margin:6px 0 0;color:var(--mute)}
+.stats{display:flex;align-items:baseline;gap:10px;padding:14px 16px;border-radius:16px;background:light-dark(#f7f1fd,#ffffff0d);border:1px solid var(--line)}
+.avg{font:800 36px/1 Rubik,sans-serif}
+.avgstars{color:var(--gold);font-size:18px;letter-spacing:2px}
+.count{color:var(--mute);margin-inline-start:auto;font-size:15px;white-space:nowrap}
+form{display:flex;flex-direction:column;gap:12px}
+label.t{font-weight:700}
+.stars{display:flex;gap:4px;direction:ltr;justify-content:flex-end}
+.stars button{all:unset;cursor:pointer;font-size:40px;line-height:1;width:48px;height:48px;display:grid;place-items:center;color:var(--off);border-radius:12px;transition:transform .15s,color .15s}
+.stars button.on{color:var(--gold)}
+.stars button:hover{transform:scale(1.12)}
+.stars button:focus-visible,textarea:focus-visible,.send:focus-visible,.again:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+textarea{font:inherit;font-size:16px;color:var(--ink);background:light-dark(#fff,#ffffff0d);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:110px;resize:vertical}
+textarea::placeholder{color:var(--mute)}
+.left{font-size:13px;color:var(--mute);text-align:end;margin-top:-6px}
+.send{all:unset;cursor:pointer;text-align:center;background:var(--coral);color:#fff;font:700 18px Rubik,sans-serif;padding:13px;border-radius:14px;min-height:22px}
+.send:hover{background:var(--coral2)}.send[disabled]{opacity:.5;cursor:default}
+.msg{min-height:22px;font-size:15px;color:var(--mute)}
+.thanks{display:none;text-align:center;padding:22px 10px;border-radius:16px;border:1px dashed var(--line)}
+.thanks b{display:block;font:700 22px Rubik,sans-serif;margin-bottom:4px}
+.again{all:unset;cursor:pointer;color:var(--coral);font-weight:700;margin-top:8px;display:inline-block;padding:6px}
+.note{margin-top:auto;font-size:13px;color:var(--mute)}
+.field{grid-column:2;grid-row:1;position:relative;overflow:hidden}
+.bubble{position:absolute;left:0;top:0;border-radius:50%;background:var(--bub);border:1px solid var(--bubline);box-shadow:0 14px 40px light-dark(#5a2f8a22,#00000055),inset 0 2px 0 light-dark(#fff,#ffffff22);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16%;will-change:transform;cursor:default;transition:box-shadow .2s}
+.bubble:hover{z-index:1;box-shadow:0 18px 50px light-dark(#5a2f8a44,#000000aa)}
+.bubble .s{color:var(--gold);letter-spacing:1px;font-size:15px;direction:ltr;white-space:nowrap}
+.bubble .s i{font-style:normal;color:var(--off)}
+.bubble p{margin:4px 0 0;font-size:14px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow-wrap:anywhere}
+.bubble.new{animation:pop .6s ease-out}
+@keyframes pop{from{opacity:0;scale:.3}to{opacity:1;scale:1}}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:19px;text-align:center;padding:20px;pointer-events:none}
+@media(max-width:760px){
+  body{overflow:auto}
+  .app{display:flex;flex-direction:column;height:auto}
+  .panel{order:-1;border:0;border-bottom:1px solid var(--line);padding:22px 18px}
+  .note{margin-top:0}
+  .field{height:75vh;min-height:420px}
+  .empty{inset:0}
+}
+@media(prefers-reduced-motion:reduce){.bubble.new{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="field" id="field" aria-label="כל הדירוגים"><div class="empty" id="empty">טוען דירוגים…</div></div>
+  <aside class="panel">
+    <div>
+      <h1>תוכנית המנטורינג</h1>
+      <p class="sub">איך היה לכם? דרגו וכתבו כמה מילים. הכל אנונימי.</p>
+    </div>
+    <div class="stats" aria-live="polite">
+      <span class="avg" id="avg">–</span>
+      <span class="avgstars" id="avgStars">★★★★★</span>
+      <span class="count" id="count">0 דירוגים</span>
+    </div>
+    <form id="form" novalidate>
+      <label class="t" id="starsLbl">כמה כוכבים?</label>
+      <div class="stars" id="stars" role="radiogroup" aria-labelledby="starsLbl"></div>
+      <label class="t" for="txt">מה תרצו לומר?</label>
+      <textarea id="txt" maxlength="280" placeholder="מה היה הכי טוב? מה אפשר לשפר?"></textarea>
+      <div class="left" id="left">280 תווים</div>
+      <button class="send" id="send" type="submit">שליחה</button>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+    <div class="thanks" id="thanks">
+      <b>תודה רבה! 💛</b>
+      הדירוג שלך כבר מרחף על המסך.
+      <br><button class="again" id="again" type="button">לכתוב דירוג נוסף</button>
+    </div>
+    <div class="note">אין שמות ואין התחברות – רק כוכבים ומילים.</div>
+  </aside>
+</div>
+<script>
+{
+const DB = "https://mentoring-ratings-default-rtdb.firebaseio.com";
+const field = document.getElementById('field'), empty = document.getElementById('empty');
+const starsEl = document.getElementById('stars'), txt = document.getElementById('txt');
+const form = document.getElementById('form'), send = document.getElementById('send'), msg = document.getElementById('msg');
+let pick = 0;
+const items = new Map(); // key -> {el,x,y,vx,vy,r,data}
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// star picker
+for (let i = 1; i <= 5; i++) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = '★'; b.setAttribute('role','radio');
+  b.setAttribute('aria-label', i + ' כוכבים'); b.dataset.v = i;
+  b.onclick = () => { pick = i; paintStars(); msg.textContent = ''; };
+  b.onmouseenter = () => paintStars(i); b.onmouseleave = () => paintStars();
+  starsEl.appendChild(b);
+}
+function paintStars(h){ const v = h || pick; [...starsEl.children].forEach(b => { b.classList.toggle('on', +b.dataset.v <= v); b.setAttribute('aria-checked', +b.dataset.v === pick); }); }
+txt.oninput = () => { document.getElementById('left').textContent = (280 - txt.value.length) + ' תווים'; };
+
+// submit
+form.onsubmit = async e => {
+  e.preventDefault();
+  if (!pick) { msg.textContent = 'בחרו כמה כוכבים לפני השליחה'; return; }
+  send.disabled = true; msg.textContent = 'שולח…';
+  try {
+    const r = await fetch(DB + '/ratings.json', {method:'POST', body: JSON.stringify({s:pick, t:txt.value.trim().slice(0,280), at:{'.sv':'timestamp'}})});
+    if (!r.ok) throw 0;
+    const {name} = await r.json();
+    load(); // make sure it shows even without live updates
+    form.style.display = 'none'; document.getElementById('thanks').style.display = 'block';
+    pick = 0; paintStars(); txt.value = ''; txt.oninput(); msg.textContent = '';
+    setTimeout(() => { const it = items.get(name); if (it) { it.el.classList.add('new'); } }, 600);
+  } catch { msg.textContent = 'משהו השתבש, נסו שוב בעוד רגע'; }
+  send.disabled = false;
+};
+document.getElementById('again').onclick = () => { form.style.display = ''; document.getElementById('thanks').style.display = 'none'; };
+
+// bubbles
+function sizeFor(d){ const n = (d.t||'').length; return Math.round(Math.min(230, 118 + n * 0.75)); }
+function addBubble(key, d){
+  if (!d || typeof d.s !== 'number') return;
+  if (items.has(key)) return;
+  const W = field.clientWidth, H = field.clientHeight, size = sizeFor(d), r = size/2;
+  const el = document.createElement('div'); el.className = 'bubble';
+  el.style.width = el.style.height = size + 'px';
+  const s = document.createElement('div'); s.className = 's';
+  const n = Math.max(1, Math.min(5, Math.round(d.s)));
+  s.textContent = '★'.repeat(n); const off = document.createElement('i'); off.textContent = '★'.repeat(5-n); s.appendChild(off);
+  el.appendChild(s);
+  if (d.t) { const p = document.createElement('p'); p.textContent = d.t; el.appendChild(p); el.title = d.t; }
+  const ang = Math.random()*Math.PI*2, sp = 0.25 + Math.random()*0.35;
+  const it = {el, r, x: r + Math.random()*Math.max(1, W-2*r), y: r + Math.random()*Math.max(1, H-2*r), vx: Math.cos(ang)*sp, vy: Math.sin(ang)*sp, s: n, hover:false, at: d.at||0};
+  el.onmouseenter = () => it.hover = true; el.onmouseleave = () => it.hover = false;
+  items.set(key, it); field.appendChild(el); place(it);
+}
+function place(it){ it.el.style.transform = `translate(${it.x-it.r}px,${it.y-it.r}px)`; }
+function stats(){
+  const all = [...items.values()];
+  empty.style.display = all.length ? 'none' : '';
+  if (!all.length) { empty.textContent = 'עוד אין דירוגים – היו הראשונים!'; return; }
+  let sum = 0; for (const it of all) sum += it.s;
+  const avg = sum / all.length;
+  document.getElementById('avg').textContent = avg.toFixed(1);
+  const full = Math.round(avg); document.getElementById('avgStars').textContent = '★'.repeat(full) + '☆'.repeat(5-full);
+  document.getElementById('count').textContent = all.length === 1 ? 'דירוג אחד' : all.length + ' דירוגים';
+}
+function tick(){
+  const W = field.clientWidth, H = field.clientHeight, arr = [...items.values()];
+  for (const a of arr) {
+    if (a.hover) continue;
+    a.x += a.vx; a.y += a.vy;
+    if (a.x < a.r) { a.x = a.r; a.vx = Math.abs(a.vx); } if (a.x > W - a.r) { a.x = W - a.r; a.vx = -Math.abs(a.vx); }
+    if (a.y < a.r) { a.y = a.r; a.vy = Math.abs(a.vy); } if (a.y > H - a.r) { a.y = H - a.r; a.vy = -Math.abs(a.vy); }
+  }
+  for (let i = 0; i < arr.length; i++) for (let j = i+1; j < arr.length; j++) {
+    const a = arr[i], b = arr[j], dx = b.x-a.x, dy = b.y-a.y, d = Math.hypot(dx,dy) || 1, min = a.r+b.r+6;
+    if (d < min) { const push = (min-d)*0.02, nx = dx/d, ny = dy/d;
+      if (!a.hover) { a.vx -= nx*push; a.vy -= ny*push; } if (!b.hover) { b.vx += nx*push; b.vy += ny*push; } }
+  }
+  for (const a of arr) { const sp = Math.hypot(a.vx,a.vy); if (sp > 0) { const k = sp > 1.2 ? 1.2/sp : (sp < 0.15 ? 0.15/sp : 1); a.vx *= k; a.vy *= k; } a.vx *= 0.999; a.vy *= 0.999; if (Math.hypot(a.vx,a.vy) < 0.2) { a.vx += (Math.random()-.5)*.1; a.vy += (Math.random()-.5)*.1; } place(a); }
+  if (!reduce) requestAnimationFrame(tick);
+}
+
+// data
+function merge(obj){ if (!obj) return; for (const k of Object.keys(obj)) addBubble(k, obj[k]); stats(); }
+async function load(){ try { const r = await fetch(DB + '/ratings.json'); if (r.ok) merge(await r.json()); else throw 0; } catch { if (!items.size) empty.textContent = 'לא הצלחנו לטעון דירוגים כרגע'; } stats(); }
+load();
+try {
+  const es = new EventSource(DB + '/ratings.json');
+  const on = e => { try { const {path, data} = JSON.parse(e.data); if (path === '/') merge(data); else { addBubble(path.slice(1).split('/')[0], data); stats(); } } catch {} };
+  es.addEventListener('put', on); es.addEventListener('patch', on);
+} catch {}
+setInterval(load, 20000);
+requestAnimationFrame(tick);
+if (reduce) setInterval(() => { for (const a of items.values()) place(a); }, 1000);
+addEventListener('resize', () => { const W = field.clientWidth, H = field.clientHeight; for (const a of items.values()) { a.x = Math.min(a.x, W-a.r); a.y = Math.min(a.y, H-a.r); place(a); } });
+}
+</script>
+</body>
+</html>
