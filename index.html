@@ -54,11 +54,11 @@ textarea::placeholder{color:var(--mute)}
 .again{all:unset;cursor:pointer;color:var(--coral);font-weight:700;margin-top:8px;display:inline-block;padding:6px}
 .note{margin-top:auto;font-size:13px;color:var(--mute)}
 .field{grid-column:2;grid-row:1;position:relative;overflow:hidden}
-.bubble{position:absolute;left:0;top:0;border-radius:50%;background:var(--bub);border:1px solid var(--bubline);box-shadow:0 14px 40px light-dark(#5a2f8a22,#00000055),inset 0 2px 0 light-dark(#fff,#ffffff22);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16%;will-change:transform;cursor:default;transition:box-shadow .2s}
+.bubble{position:absolute;left:0;top:0;border-radius:50%;background:var(--bub);border:1px solid var(--bubline);box-shadow:0 14px 40px light-dark(#5a2f8a22,#00000055),inset 0 2px 0 light-dark(#fff,#ffffff22);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0;will-change:transform;cursor:default;transition:box-shadow .2s}
 .bubble:hover{z-index:1;box-shadow:0 18px 50px light-dark(#5a2f8a44,#000000aa)}
 .bubble .s{color:var(--gold);letter-spacing:1px;font-size:15px;white-space:nowrap}
 .bubble .s i{font-style:normal;color:var(--off)}
-.bubble p{margin:4px 0 0;font-size:14px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow-wrap:anywhere}
+.bubble p{margin:4px 0 0;font-size:15px;font-weight:600;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow-wrap:anywhere}
 .bubble.new{animation:pop .6s ease-out}
 @keyframes pop{from{opacity:0;scale:.3}to{opacity:1;scale:1}}
 .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:19px;text-align:center;padding:20px;pointer-events:none}
@@ -144,13 +144,13 @@ form.onsubmit = async e => {
 document.getElementById('again').onclick = () => { form.style.display = ''; document.getElementById('thanks').style.display = 'none'; };
 
 // bubbles
-function sizeFor(d){ const n = (d.t||'').length; return Math.round(Math.min(230, 118 + n * 0.75)); }
+function sizeFor(d){ const n = (d.t||'').length; return Math.round(Math.min(240, 130 + n * 0.8)); }
 function addBubble(key, d){
   if (!d || typeof d.s !== 'number') return;
   if (items.has(key)) return;
   const W = field.clientWidth, H = field.clientHeight, size = sizeFor(d), r = size/2;
   const el = document.createElement('div'); el.className = 'bubble';
-  el.style.width = el.style.height = size + 'px';
+  el.style.width = el.style.height = size + 'px'; el.style.padding = Math.round(size*0.15) + 'px';
   const s = document.createElement('div'); s.className = 's';
   const n = Math.max(1, Math.min(5, Math.round(d.s)));
   s.textContent = '★'.repeat(n); const off = document.createElement('i'); off.textContent = '★'.repeat(5-n); s.appendChild(off);
